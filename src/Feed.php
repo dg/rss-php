@@ -18,11 +18,7 @@ class Feed
 	public static function load(string $url, ?string $user = null, ?string $pass = null): static
 	{
 		$xml = self::loadXml($url, $user, $pass);
-		if ($xml->channel) {
-			return self::fromRss($xml);
-		} else {
-			return self::fromAtom($xml);
-		}
+		return $xml->channel ? self::fromRss($xml) : self::fromAtom($xml);
 	}
 
 
@@ -75,8 +71,8 @@ class Feed
 	private static function fromAtom(SimpleXMLElement $xml): static
 	{
 		$ns = $xml->getDocNamespaces() ?: [];
-		if (!in_array('http://www.w3.org/2005/Atom', $ns, strict: true)
-			&& !in_array('http://purl.org/atom/ns#', $ns, strict: true)
+		if (!in_array('http://www.w3.org/2005/Atom', $ns, true)
+			&& !in_array('http://purl.org/atom/ns#', $ns, true)
 		) {
 			throw new FeedException('Invalid feed.');
 		}
@@ -146,15 +142,15 @@ class Feed
 		$cacheFile = self::$cacheDir . '/feed.' . md5(serialize(func_get_args())) . '.xml';
 
 		if (self::$cacheDir
-			&& (time() - @filemtime($cacheFile) <= (is_string($e) ? strtotime($e) - time() : $e))
-			&& $data = @file_get_contents($cacheFile)
+			&& (time() - @filemtime($cacheFile) <= (is_string($e) ? strtotime($e) - time() : $e)) // @ the cache may not exist
+			&& $data = @file_get_contents($cacheFile) // @ the cache may not exist
 		) {
 			// ok
 		} elseif (($data = self::httpRequest($url, $user, $pass)) !== false && $data = trim($data)) {
 			if (self::$cacheDir) {
 				file_put_contents($cacheFile, $data);
 			}
-		} elseif (self::$cacheDir && $data = @file_get_contents($cacheFile)) {
+		} elseif (self::$cacheDir && $data = @file_get_contents($cacheFile)) { // @ the cache may not exist
 			// ok
 		} else {
 			throw new FeedException('Cannot load feed.');
@@ -221,7 +217,6 @@ class Feed
 		}
 	}
 }
-
 
 
 /**
