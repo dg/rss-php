@@ -12,6 +12,7 @@
 	],
 	"require": {
 		"php": ">=8.2",
+		"ext-dom": "*",
 		"ext-simplexml": "*"
 	},
 	"require-dev": {

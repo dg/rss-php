@@ -59,6 +59,11 @@ class Feed
 			throw new FeedException('Invalid feed.');
 		}
 
+		// RSS 1.0 has items next to the channel
+		foreach (iterator_to_array($xml->item, preserve_keys: false) as $item) {
+			dom_import_simplexml($xml->channel)->appendChild(dom_import_simplexml($item));
+		}
+
 		self::adjustNamespaces($xml);
 
 		foreach ($xml->channel->item as $item) {

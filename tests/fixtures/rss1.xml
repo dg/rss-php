@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+	xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+	xmlns="http://purl.org/rss/1.0/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+>
+	<channel rdf:about="https://example.com/">
+		<title>Test RSS 1.0 Feed</title>
+		<link>https://example.com/</link>
+		<description>A test RSS 1.0 feed</description>
+		<items>
+			<rdf:Seq>
+				<rdf:li rdf:resource="https://example.com/1" />
+				<rdf:li rdf:resource="https://example.com/2" />
+			</rdf:Seq>
+		</items>
+	</channel>
+	<item rdf:about="https://example.com/1">
+		<title>First Article</title>
+		<link>https://example.com/1</link>
+		<description>First description</description>
+		<dc:creator>Test Author</dc:creator>
+		<dc:date>2024-01-15T10:30:00+00:00</dc:date>
+	</item>
+	<item rdf:about="https://example.com/2">
+		<title>Second Article</title>
+		<link>https://example.com/2</link>
+		<description>Second description</description>
+		<dc:date>2024-01-14T08:00:00+00:00</dc:date>
+	</item>
+</rdf:RDF>
