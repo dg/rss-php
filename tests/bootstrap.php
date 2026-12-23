@@ -34,9 +34,13 @@ function getTempDir(): string
  */
 function setupCache(string $url, string $fixtureFile, ?string $user = null, ?string $pass = null): void
 {
-	$dir = getTempDir();
-	Feed::$cacheDir = $dir;
+	Feed::$cacheDir = getTempDir();
 	Feed::$cacheExpire = '1 day';
-	$cacheFile = $dir . '/feed.' . md5(serialize([$url, $user, $pass])) . '.xml';
-	copy($fixtureFile, $cacheFile);
+	copy($fixtureFile, getCacheFile($url, $user, $pass));
+}
+
+
+function getCacheFile(string $url, ?string $user = null, ?string $pass = null): string
+{
+	return getTempDir() . '/feed.' . md5(serialize([$url, $user, $pass])) . '.xml';
 }

@@ -27,17 +27,6 @@ test('loadAtom throws on RSS feed', function () {
 });
 
 
-test('loadAtom throws on invalid XML', function () {
-	setupCache('http://example.com/invalid', __DIR__ . '/fixtures/invalid.xml');
-
-	Assert::exception(
-		fn() => Feed::loadAtom('http://example.com/invalid'),
-		FeedException::class,
-		'Invalid feed.',
-	);
-});
-
-
 test('only HTTP and HTTPS URLs are loaded', function () {
 	$file = __DIR__ . '/fixtures/rss.xml';
 	$urls = [

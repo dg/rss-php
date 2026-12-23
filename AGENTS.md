@@ -30,4 +30,4 @@ The entire library is a single file `src/Feed.php` containing two classes in the
 
 ## Testing
 
-Uses Nette Tester with `.phpt` test files. Tests use fixture XML files from `tests/fixtures/` via a `setupCache()` helper that pre-populates the cache directory, avoiding real HTTP requests.
+Uses Nette Tester with `.phpt` test files. Tests use fixture XML files from `tests/fixtures/` via a `setupCache()` helper that pre-populates the cache directory, avoiding real HTTP requests. What depends on the HTTP response itself (redirects, what gets cached) is tested in `Feed.http.phpt` against a local web server serving the fixtures.

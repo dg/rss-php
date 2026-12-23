@@ -59,3 +59,48 @@ test('redirect to another protocol is not followed', function () use ($server) {
 	);
 	Assert::false(@stream_socket_accept($target, 0)); // @ no connection is expected
 });
+
+
+test('downloaded feed is stored in cache', function () use ($server) {
+	$url = "$server/rss.xml";
+	setupCache($url, __DIR__ . '/fixtures/atom.xml');
+	Feed::$cacheExpire = -1;
+
+	Assert::same('Test RSS Feed', (string) Feed::load($url)->title);
+	Assert::same(file_get_contents(__DIR__ . '/fixtures/rss.xml'), file_get_contents(getCacheFile($url)));
+});
+
+
+test('response that is not a feed is refused and not stored', function () use ($server) {
+	Feed::$cacheDir = getTempDir();
+
+	foreach (['invalid.xml', 'maintenance.html'] as $file) {
+		foreach ([Feed::load(...), Feed::loadRss(...), Feed::loadAtom(...)] as $load) {
+			Assert::exception(fn() => $load("$server/$file"), FeedException::class, 'Invalid feed.');
+			Assert::false(is_file(getCacheFile("$server/$file")));
+		}
+	}
+
+	Assert::exception(fn() => Feed::load("$server/missing.xml"), FeedException::class, 'Cannot load feed.');
+});
+
+
+test('expired cache is kept and used when the response is not a feed', function () use ($server) {
+	foreach (['invalid.xml', 'maintenance.html', 'missing.xml'] as $file) {
+		$url = "$server/$file";
+		setupCache($url, __DIR__ . '/fixtures/rss.xml');
+		Feed::$cacheExpire = -1;
+
+		Assert::same('Test RSS Feed', (string) Feed::load($url)->title);
+		Assert::same(file_get_contents(__DIR__ . '/fixtures/rss.xml'), file_get_contents(getCacheFile($url)));
+	}
+});
+
+
+test('cache that is not a feed is replaced before it expires', function () use ($server) {
+	$url = "$server/rss.xml";
+	setupCache($url, __DIR__ . '/fixtures/maintenance.html');
+
+	Assert::same('Test RSS Feed', (string) Feed::load($url)->title);
+	Assert::same(file_get_contents(__DIR__ . '/fixtures/rss.xml'), file_get_contents(getCacheFile($url)));
+});

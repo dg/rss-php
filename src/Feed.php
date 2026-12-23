@@ -70,10 +70,7 @@ class Feed
 
 	private static function fromAtom(SimpleXMLElement $xml): static
 	{
-		$ns = $xml->getDocNamespaces() ?: [];
-		if (!in_array('http://www.w3.org/2005/Atom', $ns, true)
-			&& !in_array('http://purl.org/atom/ns#', $ns, true)
-		) {
+		if (!self::isAtom($xml)) {
 			throw new FeedException('Invalid feed.');
 		}
 
@@ -144,23 +141,25 @@ class Feed
 
 		$e = self::$cacheExpire;
 		$cacheFile = self::$cacheDir . '/feed.' . md5(serialize(func_get_args())) . '.xml';
+		$cached = self::$cacheDir
+			? self::parseXml((string) @file_get_contents($cacheFile)) // @ the cache may not exist
+			: null;
 
-		if (self::$cacheDir
-			&& (time() - @filemtime($cacheFile) <= (is_string($e) ? strtotime($e) - time() : $e)) // @ the cache may not exist
-			&& $data = @file_get_contents($cacheFile) // @ the cache may not exist
-		) {
-			// ok
-		} elseif (($data = self::httpRequest($url, $user, $pass)) !== false && $data = trim($data)) {
-			if (self::$cacheDir) {
-				file_put_contents($cacheFile, $data);
-			}
-		} elseif (self::$cacheDir && $data = @file_get_contents($cacheFile)) { // @ the cache may not exist
-			// ok
-		} else {
-			throw new FeedException('Cannot load feed.');
+		if ($cached !== null && time() - filemtime($cacheFile) <= (is_string($e) ? strtotime($e) - time() : $e)) {
+			return $cached;
 		}
 
-		return new SimpleXMLElement($data, LIBXML_NOWARNING | LIBXML_NOERROR | LIBXML_NOCDATA);
+		$data = self::httpRequest($url, $user, $pass);
+		$xml = self::parseXml((string) $data);
+		if ($xml === null) {
+			return $cached ?? throw new FeedException($data ? 'Invalid feed.' : 'Cannot load feed.');
+		}
+
+		if (self::$cacheDir) {
+			file_put_contents($cacheFile, $data);
+		}
+
+		return $xml;
 	}
 
 
@@ -203,6 +202,24 @@ class Feed
 
 			return file_get_contents($url, false, $context);
 		}
+	}
+
+
+	/**
+	 * Parses XML, returns null when it is not a feed.
+	 */
+	private static function parseXml(string $data): ?SimpleXMLElement
+	{
+		$xml = simplexml_load_string(trim($data), options: LIBXML_NOWARNING | LIBXML_NOERROR | LIBXML_NOCDATA);
+		return $xml !== false && ($xml->channel || self::isAtom($xml)) ? $xml : null;
+	}
+
+
+	private static function isAtom(SimpleXMLElement $xml): bool
+	{
+		$ns = $xml->getDocNamespaces() ?: [];
+		return in_array('http://www.w3.org/2005/Atom', $ns, true)
+			|| in_array('http://purl.org/atom/ns#', $ns, true);
 	}
 
 
