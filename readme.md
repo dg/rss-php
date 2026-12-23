@@ -15,6 +15,13 @@ our [GitHub repository](https://github.com/dg/rss-php/releases) or install it vi
 composer require dg/rss-php
 ```
 
+Supported Versions
+------------------
+
+Version **1.8** is supported. Versions 1.7 and older have reached their end of support
+and receive no further fixes.
+
+
 [Support Me](https://github.com/sponsors/dg)
 --------------------------------------------
 
