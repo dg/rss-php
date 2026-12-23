@@ -42,6 +42,17 @@ class Feed
 	}
 
 
+	/**
+	 * Parses RSS or Atom feed from a string.
+	 * @throws FeedException
+	 */
+	public static function parse(string $data): static
+	{
+		$xml = self::parseXml($data) ?? throw new FeedException('Invalid feed.');
+		return $xml->channel ? self::fromRss($xml) : self::fromAtom($xml);
+	}
+
+
 	private static function fromRss(SimpleXMLElement $xml): static
 	{
 		if (!$xml->channel) {

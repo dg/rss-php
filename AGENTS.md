@@ -25,7 +25,7 @@ Coding standards (Nette Code Checker + Nette Coding Standard) run only in CI, no
 
 The entire library is a single file `src/Feed.php` containing two classes in the global namespace (classmap autoloading, not PSR-4):
 
-- **`Feed`** — static factory methods `load()`, `loadRss()`, `loadAtom()` that fetch and parse XML, returning a `Feed` instance. Properties are accessed via `__get()` delegating to the underlying `SimpleXMLElement`. Supports file-based caching and HTTP Basic Auth. Namespace-prefixed elements (e.g. `dc:date`, `content:encoded`) are flattened into regular properties.
+- **`Feed`** — static factory methods `load()`, `loadRss()`, `loadAtom()` that fetch and parse XML, and `parse()` for a feed already downloaded, all returning a `Feed` instance. Properties are accessed via `__get()` delegating to the underlying `SimpleXMLElement`. Supports file-based caching and HTTP Basic Auth. Namespace-prefixed elements (e.g. `dc:date`, `content:encoded`) are flattened into regular properties.
 - **`FeedException`** — marker exception for feed errors.
 
 ## Testing
