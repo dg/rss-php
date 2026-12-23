@@ -7,7 +7,7 @@ RSS & Atom Feeds for PHP
 
 RSS & Atom Feeds for PHP is a very small and easy-to-use library for consuming an RSS and Atom feeds.
 
-It requires PHP 5.3 or newer with CURL extension or enabled allow_url_fopen
+It requires PHP 8.2 or newer with CURL extension or enabled allow_url_fopen
 and is licensed under the New BSD License. You can obtain the latest version from
 our [GitHub repository](https://github.com/dg/rss-php/releases) or install it via Composer:
 
@@ -47,7 +47,7 @@ the information from the channel is easy:
 ```php
 echo 'Title: ', $rss->title;
 echo 'Description: ', $rss->description;
-echo 'Link: ', $rss->url;
+echo 'Link: ', $rss->link;
 
 foreach ($rss->item as $item) {
 	echo 'Title: ', $item->title;
@@ -64,10 +64,17 @@ Download Atom feed from URL:
 $atom = Feed::loadAtom($url);
 ```
 
-You can also enable caching:
+Only `http://` and `https://` URLs are loaded. If you need to download the feed in your own way,
+for example with a cookie or using an HTTP client, or to read it from a file, pass its content to `parse()`:
 
 ```php
-Feed::$cacheDir = __DIR__ . '/tmp';
+$feed = Feed::parse(file_get_contents('feed.xml'));
+```
+
+You can also enable caching. The directory should not be accessible from the web:
+
+```php
+Feed::$cacheDir = __DIR__ . '/../temp';
 Feed::$cacheExpire = '5 hours';
 ```
 
@@ -76,5 +83,14 @@ You can setup a User-Agent if needed:
 ```php
 Feed::$userAgent = "FeedFetcher-Google; (+http://www.google.com/feedfetcher.html)";
 ```
+
+
+Feed URLs from Users
+--------------------
+
+The library loads any `http://` or `https://` URL, including one that leads to your internal network.
+If users of your application can enter feed URLs, check first where they lead, or download the feeds
+yourself and use `Feed::parse()`.
+
 
 If you like it, **[please make a donation now](https://nette.org/make-donation?to=rss-php)**. Thank you!
