@@ -38,6 +38,34 @@ test('loadAtom throws on invalid XML', function () {
 });
 
 
+test('only HTTP and HTTPS URLs are loaded', function () {
+	$file = __DIR__ . '/fixtures/rss.xml';
+	$urls = [
+		$file,
+		'file://' . $file,
+		'php://filter/resource=' . $file,
+		'data:text/xml,<rss/>',
+		'ftp://example.com/rss',
+		'gopher://example.com/_rss',
+		'dict://example.com/rss',
+		' http://example.com/rss',
+		"file://$file#\nhttp://example.com/rss",
+		'',
+	];
+
+	foreach ($urls as $url) {
+		setupCache($url, $file);
+		foreach ([Feed::load(...), Feed::loadRss(...), Feed::loadAtom(...)] as $load) {
+			Assert::exception(
+				fn() => $load($url),
+				FeedException::class,
+				'Feed URL must start with http:// or https://.',
+			);
+		}
+	}
+});
+
+
 test('__set throws exception', function () {
 	setupCache('http://example.com/rss', __DIR__ . '/fixtures/rss.xml');
 	$feed = Feed::loadRss('http://example.com/rss');

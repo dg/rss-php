@@ -138,6 +138,10 @@ class Feed
 	 */
 	private static function loadXml(string $url, ?string $user, ?string $pass): SimpleXMLElement
 	{
+		if (!preg_match('~^https?://~i', $url)) {
+			throw new FeedException('Feed URL must start with http:// or https://.');
+		}
+
 		$e = self::$cacheExpire;
 		$cacheFile = self::$cacheDir . '/feed.' . md5(serialize(func_get_args())) . '.xml';
 
@@ -178,6 +182,7 @@ class Feed
 			curl_setopt($curl, CURLOPT_RETURNTRANSFER, value: true); // no echo, just return result
 			if (!ini_get('open_basedir')) {
 				curl_setopt($curl, CURLOPT_FOLLOWLOCATION, value: true); // sometime is useful :)
+				curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 			}
 			$result = curl_exec($curl);
 			return curl_errno($curl) === 0 && curl_getinfo($curl, CURLINFO_HTTP_CODE) === 200 && is_string($result)
