@@ -4,7 +4,7 @@ It is my fervent wish that this file guide every AI coding agent working with co
 
 ## Overview
 
-`dg/rss-php` — a minimal PHP library for consuming RSS and Atom feeds. Single-file library published on Packagist. Requires PHP 8.2+, `ext-simplexml` and `ext-dom`.
+`dg/rss-php` — a minimal PHP library for consuming RSS and Atom feeds. Single-file library published on Packagist. Requires PHP 8.2+, `ext-curl`, `ext-dom` and `ext-simplexml`.
 
 ## Commands
 
